@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paytm VyaparKavach AI — Phase 1 Live AI + Phase 2 Soundbox &amp; GPS Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">
+        <span class="brand-mark">VK</span>
+        <span>Paytm VyaparKavach <em>AI</em></span>
+      </div>
+      <div class="subbrand">Phase 1 Live Multimodal Evidence + Phase 2 Soundbox, GPS &amp; GMV Decision Sandbox • Track 4</div>
+    </div>
+    <div class="top-actions">
+      <div class="lang-switch" title="Soundbox Voice Language">
+        <button id="voiceEnBtn" class="lang-pill active" type="button">EN</button>
+        <button id="voiceHiBtn" class="lang-pill" type="button">हिं</button>
+      </div>
+      <span id="engineStatus" class="status status-off">AI KEY REQUIRED</span>
+      <button class="button button-light" id="openSettings">Configure AI</button>
+    </div>
+  </header>
+
+  <!-- Live Paytm Soundbox Audio Banner -->
+  <div id="soundboxBar" class="soundbox-bar hidden">
+    <div class="soundbox-eq"><span></span><span></span><span></span><span></span></div>
+    <div class="soundbox-body">
+      <small>PAYTM SOUNDBOX SIMULATED VOICE ALERT</small>
+      <div id="soundboxText"></div>
+    </div>
+    <button class="button button-light" id="replaySoundbox" type="button">🔊 Replay</button>
+    <button class="button button-light" id="closeSoundbox" type="button">×</button>
+  </div>
+
+  <main class="page">
+    <section class="intro">
+      <div class="eyebrow">INSURANCE • AI AS THE CORE PRODUCT</div>
+      <h1>Turn shop photos and wholesale invoices into insurer-reviewable evidence — then simulate Paytm's Phase 2 Soundbox &amp; GPS underwriting moat.</h1>
+      <p><strong>Phase 1 (Tabs 1 &amp; 2)</strong> runs 100% live, fail-closed Google Gemini multimodal vision on your real uploaded shop &amp; invoice images. <strong>Phase 2 (Tab 3)</strong> takes those exact live Gemini extractions and layers in simulated Paytm Soundbox telemetry, GPS geofencing, 3-signal GMV triangulation, daily settlement deductions, and parametric monsoon relief.</p>
+
+      <div class="kpi-strip">
+        <div class="kpi-pill"><strong>Phase 1: 100% Live AI</strong><span>Fail-closed Gemini 3.8/3.6 Flash • Zero mock fallback</span></div>
+        <div class="kpi-pill"><strong>Phase 2: Box + GPS</strong><span>Soundbox 120m geo-lock, GMV math &amp; voice alerts</span></div>
+        <div class="kpi-pill"><strong>PIBPL Reg. No. 700</strong><span>IRDAI Direct Broker • Zero balance-sheet risk</span></div>
+        <div class="kpi-pill"><strong>45-Day Pilot Gate</strong><span>≥50% faster staff review time (200–300 shops)</span></div>
+      </div>
+
+      <details class="compliance-drawer">
+        <summary>
+          <span>🛡️ Scope, Phase 1 vs Phase 2 Boundary &amp; API Data-Tier Notice</span>
+          <span class="drawer-cta">View details ▾</span>
+        </summary>
+        <div class="drawer-body">
+          <p><strong>Phase 1 (Live AI Evidence):</strong> Strictly processes only what you enter and upload via live Google Gemini. Does not fake verification, issue policies, or settle claims.</p>
+          <p><strong>Phase 2 (Sandbox Simulator):</strong> Uses your live Phase 1 Gemini extractions alongside <em>clearly labeled randomized/simulated</em> Paytm Soundbox IDs, MID GMV ledgers, GPS geofences, and illustrative BSUS pricing to demonstrate the post-pilot Paytm ecosystem moat. No live Paytm, insurer, or PPBL payment rail is connected.</p>
+          <p><strong>API Data-Tier Warning:</strong> This local app cannot detect Free vs Paid Gemini keys. Do not submit real merchant personal documents on a Free Tier key—use the built-in photorealistic non-PII demo kit for testing and an approved paid/enterprise processor agreement for real-data pilots.</p>
+        </div>
+      </details>
+    </section>
+
+    <nav class="tabs" aria-label="Workflows">
+      <button class="tab active" data-panel="assessmentPanel">1. Phase 1: Live Shop &amp; Invoice AI</button>
+      <button class="tab" data-panel="incidentPanel">2. Phase 1: Live Incident Diff</button>
+      <button class="tab" data-panel="phase2Panel">3. Phase 2: Soundbox, GPS &amp; Paytm Engine</button>
+      <button class="tab" data-panel="businessPanel">4. Paytm Business Case &amp; Pilot</button>
+    </nav>
+
+    <!-- =============================================================== -->
+    <!-- TAB 1: PHASE 1 LIVE MERCHANT EVIDENCE REVIEW                    -->
+    <!-- =============================================================== -->
+    <section id="assessmentPanel" class="panel active">
+      <div class="section-heading">
+        <div>
+          <span class="step">PHASE 1 • WORKFLOW 01 (100% LIVE GEMINI)</span>
+          <h2>Merchant evidence assessment</h2>
+          <p>Upload a shop photo and wholesale invoice (or load one of the photorealistic non-PII demo kits). Live Gemini extracts assets, hazards, and invoice fields; Spring Boot runs text-consistency checks.</p>
+        </div>
+        <div class="btn-row">
+          <button class="button button-accent" id="loadCleanKit" type="button">⚡ Load Safe Shop Kit (Non-PII)</button>
+          <button class="button button-warn" id="loadHazardKit" type="button">⚠️ Load Wiring-Hazard Kit (Non-PII)</button>
+        </div>
+      </div>
+      <div class="layout">
+        <form id="assessmentForm" class="card form-card">
+          <h3>Merchant details</h3>
+          <div class="field-grid">
+            <label>Business name *<input id="businessName" required maxlength="120" placeholder="e.g. Sharma Kirana &amp; General Store"></label>
+            <label>Business type *<input id="businessType" required maxlength="100" placeholder="e.g. Kirana / pharmacy / apparel"></label>
+            <label>GSTIN (optional)<input id="gstin" maxlength="20" placeholder="Enter only if applicable"></label>
+            <label class="wide">City / business location<input id="location" maxlength="160" placeholder="City, State"></label>
+          </div>
+          <div class="upload-grid">
+            <label class="upload-box" for="shopPhoto">
+              <img id="shopPreview" class="upload-preview hidden" alt="Shop preview" />
+              <div id="shopPlaceholder" class="upload-placeholder">
+                <span class="upload-icon">▧</span>
+                <strong>Shop photograph *</strong>
+                <span id="shopFileName">Upload a clear interior or storefront image</span>
+              </div>
+              <input id="shopPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <label class="upload-box" for="invoicePhoto">
+              <img id="invoicePreview" class="upload-preview hidden" alt="Invoice preview" />
+              <div id="invoicePlaceholder" class="upload-placeholder">
+                <span class="upload-icon">▤</span>
+                <strong>Supplier invoice *</strong>
+                <span id="invoiceFileName">Upload a recent distributor / supplier invoice</span>
+              </div>
+              <input id="invoicePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+          </div>
+          <label class="consent"><input id="assessmentConsent" type="checkbox" required><span>I am authorised to submit these business records and consent to sending the shop photograph and invoice to the Google Gemini API for this evidence analysis. I have checked the API data tier; I will not send real merchant/customer personal documents through the Free Tier. I will redact unrelated third-party information.</span></label>
+          <button class="button button-primary" id="assessButton" type="submit">Run live AI evidence assessment</button>
+          <p class="fineprint">Fail-closed live Gemini call with automatic 503 failover across Gemini 3 Flash models (zero offline simulation). Baseline image stays in server memory until deleted or server stops.</p>
+        </form>
+
+        <div class="card results-card">
+          <div class="result-heading"><div><span class="step">LIVE AI OUTPUT</span><h3>Evidence report</h3></div><span id="assessmentState" class="mini-status">Waiting for input</span></div>
+          <div id="assessmentEmpty" class="empty"><div class="empty-symbol">✳</div><strong>No assessment yet</strong><span>Click <b>Load Safe Shop Kit</b> or <b>Load Wiring-Hazard Kit</b> (or upload your own photos), tick consent, and run live Gemini analysis.</span></div>
+          <div id="assessmentLoading" class="loading hidden"><span class="spinner"></span><strong>Gemini is reviewing your evidence…</strong><span>Images are sent live to Google Gemini. No result is fabricated if the request fails.</span></div>
+          <div id="assessmentOutput" class="output hidden"></div>
+          <div id="assessmentActions" class="actions hidden">
+            <button id="sendToPhase2Btn" class="button button-primary" type="button">→ Send to Phase 2 Paytm Engine</button>
+            <button id="downloadAssessment" class="button button-light" type="button">Download JSON</button>
+            <button id="deleteAssessment" class="button button-danger-light" type="button">Delete baseline</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 2: PHASE 1 LIVE INCIDENT COMPARISON & FIR EXTRACTION        -->
+    <!-- =============================================================== -->
+    <section id="incidentPanel" class="panel">
+      <div class="section-heading">
+        <div>
+          <span class="step">PHASE 1 • WORKFLOW 02 (100% LIVE GEMINI)</span>
+          <h2>Incident evidence, FIR OCR &amp; Final Claim Dossier</h2>
+          <p>Compares a post-incident photo against the baseline shop photo from Tab 1, optionally extracts Police FIR / Fire Brigade report details, and lets you export a unified Claim Filing Dossier combining Tabs 1, 2 &amp; 3.</p>
+        </div>
+        <div class="btn-row">
+          <button class="button button-accent" id="loadIncidentDemo" type="button">⚡ Load Incident Photo (Non-PII)</button>
+          <button class="button button-warn" id="loadFirDemo" type="button">📄 Load Synthetic FIR Copy (Non-PII)</button>
+        </div>
+      </div>
+      <div class="layout">
+        <form id="incidentForm" class="card form-card">
+          <h3>Incident &amp; FIR submission</h3>
+          <label>Baseline assessment ID<input id="incidentAssessmentId" readonly placeholder="Complete Workflow 01 first"></label>
+          <label>Reported incident type<select id="incidentType"><option>Fire</option><option>Flood / water ingress</option><option>Burglary / forced entry</option><option>Structural damage</option><option>Other</option></select></label>
+          <label>Incident description<textarea id="incidentDescription" rows="3" maxlength="1200" placeholder="Describe what the merchant reports. This statement is unverified."></textarea></label>
+          <div class="upload-grid">
+            <label class="upload-box" for="incidentPhoto">
+              <img id="incidentPreview" class="upload-preview hidden" alt="Incident preview" />
+              <div id="incidentPlaceholder" class="upload-placeholder">
+                <span class="upload-icon">▧</span>
+                <strong>Incident photograph *</strong>
+                <span id="incidentFileName">Upload a clear post-incident image</span>
+              </div>
+              <input id="incidentPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <label class="upload-box" for="firDocument">
+              <img id="firPreview" class="upload-preview hidden" alt="FIR preview" />
+              <div id="firPlaceholder" class="upload-placeholder">
+                <span class="upload-icon">📄</span>
+                <strong>Police FIR / Fire Report (Optional)</strong>
+                <span id="firFileName">Recommended for Burglary / Fire claims</span>
+              </div>
+              <input id="firDocument" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+          </div>
+          <label class="consent"><input id="incidentConsent" type="checkbox" required><span>I am authorised to submit this incident photograph (and optional FIR/report) and consent to sending them with the stored baseline photograph to the Google Gemini API for visual comparison and OCR. I will not send real personal documents through the Free Tier.</span></label>
+          <button class="button button-primary" id="incidentButton" type="submit" disabled>Compare incident &amp; FIR evidence with AI</button>
+          <p class="fineprint">AI assists human claims reviewers—it does not verify timestamps/GPS, confirm coverage, calculate payouts, or approve claims.</p>
+        </form>
+        <div class="card results-card">
+          <div class="result-heading"><div><span class="step">LIVE AI OUTPUT</span><h3>Incident evidence report</h3></div><span id="incidentState" class="mini-status">Waiting for baseline</span></div>
+          <div id="incidentEmpty" class="empty"><div class="empty-symbol">◫</div><strong>No incident review yet</strong><span>Complete Workflow 01 first to store the baseline shop image in memory.</span></div>
+          <div id="incidentLoading" class="loading hidden"><span class="spinner"></span><strong>Comparing baseline, incident &amp; FIR…</strong><span>Live Gemini vision is identifying visual continuity, damage changes, and FIR details.</span></div>
+          <div id="incidentOutput" class="output hidden"></div>
+          <div id="incidentActions" class="actions hidden">
+            <button id="downloadDossierJson" class="button button-primary" type="button">⬇ Download Final Claim Dossier (JSON • Tabs 1+2+3)</button>
+            <button id="openDossierModal" class="button button-accent" type="button">🖨️ View &amp; Print Claim Filing Report (PDF)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 3: PHASE 2 PAYTM SOUNDBOX, GPS & GMV UNDERWRITING SANDBOX   -->
+    <!-- =============================================================== -->
+    <section id="phase2Panel" class="panel">
+      <div class="section-heading">
+        <div>
+          <span class="step">PHASE 2 SANDBOX • SOUNDBOX + GPS + GMV TRIANGULATION</span>
+          <h2>Paytm Ecosystem Decision &amp; Soundbox Simulator</h2>
+          <p>Takes your <strong>real live Phase 1 Gemini extractions</strong> (invoice total, visible assets, safety hazards, signage/Soundbox check) and combines them with randomized/simulated Paytm Soundbox telemetry, GPS geofencing, and Paytm underwriting criteria.</p>
+        </div>
+        <div class="btn-row">
+          <button class="button button-accent" id="p2RerollBtn" type="button">🎲 Re-Roll Random Paytm Numbers</button>
+          <button class="button button-light" id="p2RealGpsBtn" type="button">📍 Use My Real Browser GPS</button>
+        </div>
+      </div>
+
+      <div id="p2LinkBanner" class="sandbox-banner">
+        <strong>Sandbox Grounding:</strong> <span id="p2LinkStatus">Standalone preview mode (Run Tab 1 Live AI first so Phase 2 grounds automatically on your real uploaded shop &amp; invoice!)</span>
+      </div>
+
+      <div class="layout">
+        <!-- LEFT: Phase 2 Controls + Parametric Monsoon Box -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <div class="card">
+            <h3>🎛️ Paytm Ecosystem Controls</h3>
+            <div class="field-grid">
+              <label>Merchant Profile Simulation
+                <select id="p2ProfileSelect">
+                  <option value="HONEST_RANDOM">Honest Merchant (Coherent Soundbox GMV + Geo-Lock)</option>
+                  <option value="FRAUD_SPOOF">Fraud / Spoof Attack (Remote GPS + Tiny Kiosk GMV)</option>
+                </select>
+              </label>
+              <label>GPS Capture Mode
+                <input id="p2GpsModeDisplay" readonly value="Simulated App GPS vs Soundbox Pin" />
+              </label>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Soundbox GPS Offset (Paytm Geofence Limit: 120m)</span>
+                <strong id="p2GpsOffsetVal" class="txt-green">18 m (Inside Fence)</strong>
+              </div>
+              <input id="p2GpsSlider" type="range" min="0" max="2500" step="10" value="18" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Festive Stock Surge Top-Up (Diwali / Wedding Boost)</span>
+                <strong id="p2SurgeVal" class="txt-blue">50% (+Top-Up)</strong>
+              </div>
+              <input id="p2SurgeSlider" type="range" min="0" max="150" step="25" value="50" />
+            </div>
+
+            <label class="consent" style="margin:10px 0 14px;">
+              <input id="p2HazardPledge" type="checkbox" checked />
+              <span><strong>Hazard Mitigation Pledge:</strong> Merchant pledges to remediate any HIGH/MEDIUM Gemini safety findings (unlocks illustrative up to 12% safety discount; safe shops get 10% auto-discount).</span>
+            </label>
+
+            <button id="runPhase2Btn" class="button button-primary" style="width:100%;" type="button">🚀 Run Phase 2 Paytm Soundbox, GPS &amp; GMV Decision Engine</button>
+          </div>
+
+          <!-- Parametric Monsoon Soundbox Trigger Card -->
+          <div class="card">
+            <span class="step">PHASE 2 • PARAMETRIC MONSOON ORACLE</span>
+            <h3 style="margin-top:4px;">🌧️ Soundbox Pin-Code Flood Relief Simulator</h3>
+            <p class="fineprint" style="margin:0 0 12px;">Cross-checks the merchant's Soundbox pin code against simulated 24h IMD rainfall to trigger zero-paperwork relief bridging the ₹5,000 BSUS excess (≥85mm = ₹5,000; ≥130mm = ₹10,000).</p>
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Simulated IMD 24-Hour Rainfall</span>
+                <strong id="p2RainVal" class="txt-red">118 mm (Trigger Alert)</strong>
+              </div>
+              <input id="p2RainSlider" type="range" min="15" max="180" step="1" value="118" />
+            </div>
+            <div class="btn-row" style="margin-bottom:12px;">
+              <button class="button button-light" type="button" onclick="setPhase2Rain(40)">Light (40mm)</button>
+              <button class="button button-light" type="button" onclick="setPhase2Rain(118)">Monsoon (118mm)</button>
+              <button class="button button-light" type="button" onclick="setPhase2Rain(155)">Cloudburst (155mm)</button>
+            </div>
+            <button id="runParametricBtn" class="button button-accent" style="width:100%;" type="button">⚡ Evaluate IMD Feed &amp; Announce on Soundbox</button>
+            <div id="p2ParametricOutput" class="hidden" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Phase 2 Decision Engine Output -->
+        <div class="card results-card">
+          <div class="result-heading">
+            <div><span class="step">PHASE 2 SANDBOX OUTPUT</span><h3>Paytm Underwriting &amp; Soundbox Console</h3></div>
+            <span id="p2StatusBadge" class="mini-status">Ready to simulate</span>
+          </div>
+          <div id="p2Empty" class="empty">
+            <div class="empty-symbol">📡</div>
+            <strong>Ready for Phase 2 Simulation</strong>
+            <span>Click <b>Run Phase 2 Paytm Soundbox, GPS &amp; GMV Decision Engine</b> to combine your live Phase 1 Gemini output with randomized Paytm Soundbox, GPS geofence, and GMV triangulation rules.</span>
+          </div>
+          <div id="p2Output" class="output hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- TAB 4: PAYTM BUSINESS CASE & ROADMAP                            -->
+    <!-- =============================================================== -->
+    <section id="businessPanel" class="panel">
+      <div class="section-heading"><div><span class="step">GO-TO-MARKET &amp; MOAT</span><h2>Why Paytm wins — Phase 1 live wedge to Phase 2 commercial moat</h2><p>Every operational boundary and assumption is explicitly labeled: Phase 1 is built and live today; Phase 2 is demonstrated in the Tab 3 sandbox pending formal Paytm &amp; insurer approvals.</p></div></div>
+      <div class="business-grid">
+        <article class="card"><span class="eyebrow">TARGET SEGMENT</span><h3>Independent stock-heavy retailers</h3><p>Starts with independent kiranas and neighbourhood general-trade stores already using Paytm merchant devices, where manual surveyor visits make ₹1,500–₹3,000/yr commercial cover uneconomical. Pharmacies, apparel, and electronics follow after Phase 1 validation.</p></article>
+        <article class="card"><span class="eyebrow">PAYTM RIGHT TO WIN (PHASE 1 → PHASE 2)</span><h3>Captive merchant reach + PIBPL + Soundbox data moat</h3><p><strong>Phase 1 (Live Wedge):</strong> Paytm's 5.2 Cr registered merchants, 1.64 Cr cumulative subscription merchants (Q2 FY27), and wholly owned PIBPL (IRDAI Direct Broker Reg. No. 700, valid through 16 Feb 2029) slash customer acquisition cost.<br/><strong>Phase 2 (Sandbox Previewed in Tab 3):</strong> With merchant consent &amp; compliance sign-off, layer in Paytm Soundbox/EDC turnover signals, 120m Soundbox GPS geo-locks, and insurer-authorised recurring collection—driving Soundbox retention standalone insurtechs cannot copy.</p></article>
+        <article class="card"><span class="eyebrow">AI IS THE PRODUCT</span><h3>Passes the strict "Remove AI" test</h3><p>Multimodal interpretation of shop photographs, invoice OCR, evidence-gap detection, and before-vs-after incident image comparison are the core engine. Both Phase 1 workflows fail closed without live Gemini—zero mock fallback or hard-coded results.</p></article>
+        <article class="card"><span class="eyebrow">REGULATORY REALISM</span><h3>IRDAI Broker + Insurer (No PPBL)</h3><p>Distributed via PIBPL (Reg. No. 700); a licensed general insurer owns underwriting, BSUS wording, pricing, and claim decisions. Explicitly excludes Paytm Payments Bank (RBI licence cancelled 24 Apr 2026; wound up Jul 2026), with no wallet, UPI mandate, or cross-border rail in scope.</p></article>
+        <article class="card"><span class="eyebrow">DPDP &amp; PROCESSOR GOVERNANCE</span><h3>Consent-first &amp; enterprise-ready</h3><p>Enforces explicit affirmative opt-in, magic-byte image checks, JSON-escaped prompts against injection, and memory-only baseline deletion. Production pilots require a paid/enterprise Gemini processor agreement and full DPDP controls ahead of the 13 May 2027 substantive commencement milestone.</p></article>
+      </div>
+
+      <div class="card market-card">
+        <div>
+          <span class="eyebrow">SIZE OF PRIZE • SOURCED PROXY &amp; ILLUSTRATIVE 24-MONTH UPSIDE</span>
+          <h3>~1.99 Crore “Other retail trade” establishments</h3>
+          <p>Sourced from MoSPI ASUSE 2023–24 (7.34 Cr unincorporated non-agricultural establishments × 27.07% “Other retail trade”). Paytm separately reports 5.2 Cr registered merchants and 1.64 Cr cumulative subscription merchants including devices (Q2 FY27). Below shows both our conservative Phase 1 workflow rollout and the illustrative Phase 2 commercial upside once insurer pricing &amp; distribution are approved.</p>
+        </div>
+        <div class="market-numbers">
+          <div><strong>10k–25k</strong><span>Phase 1 (Yr 1–2): opted-in retailers submitting AI packs (0.06%–0.15% of Paytm sub base)</span></div>
+          <div><strong>1.6L–3.3L</strong><span>Phase 2 Scaled Target (1%–2% of device base, post-pilot approval)</span></div>
+          <div><strong>₹32–₹82 Cr</strong><span>Illustrative GWP at ₹2,000–₹2,500 BSUS premium (~₹5–₹15 Cr PIBPL broking revenue*)</span></div>
+        </div>
+        <p class="fineprint market-footnote">*Illustrative commercial scenario only, contingent on insurer-approved BSUS product wording, pricing, conversion rates, and broker commission schedules; not a financial forecast or current traction.</p>
+      </div>
+
+      <div class="card pilot-card">
+        <span class="eyebrow">SMALLEST TEST • 45 DAYS</span>
+        <h3>Controlled 200–300 retailer pilot with one licensed general insurer</h3>
+        <p>Recruit 200–300 opted-in kirana/general-trade retailers across two urban clusters via an approved Paytm merchant channel, partnering with PIBPL and one licensed general insurer. Benchmark AI-assisted evidence packs against manual intake while insurer staff validate 100% of outputs.</p>
+        <div class="metric">
+          <span>Single Prove / Kill Metric</span>
+          <strong>≥50% reduction in median active staff time to prepare a complete, insurer-reviewable evidence file</strong>
+          <small>Kill or redesign if the pilot misses the 50% time-savings threshold or breaches the insurer's pre-agreed factual accuracy and auditability guardrails.</small>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">Paytm VyaparKavach AI • Phase 1: Live Spring Boot + Gemini 3.8/3.6 Flash • Phase 2: Clearly Labeled Soundbox/GPS/GMV Sandbox Preview.</footer>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="dialog-head"><h3>Configure Google Gemini</h3><button class="icon-button" aria-label="Close">×</button></form>
+    <p>Enter a Gemini API key for this running server. Held in server memory only and never returned to the browser. Transient 503 spikes automatically failover across supported Gemini 3 Flash models (never mock data).</p>
+    <label>Gemini API key<input id="geminiKey" type="password" autocomplete="off" placeholder="Paste API key"></label>
+    <label>Model<select id="geminiModel"><option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option><option value="gemini-3.6-flash">gemini-3.6-flash</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option></select></label>
+    <div class="dialog-actions"><button id="clearKey" class="button button-light" type="button">Clear key</button><button id="saveKey" class="button button-primary" type="button">Save</button></div>
+    <p id="settingsMessage" class="fineprint"></p>
+  </dialog>
+
+  <dialog id="dossierDialog" class="settings-dialog dossier-dialog">
+    <form method="dialog" class="dialog-head">
+      <h3>🛡️ Unified Commercial Claim Filing Dossier (Tabs 1 + 2 + 3)</h3>
+      <button class="icon-button" aria-label="Close">×</button>
+    </form>
+    <div id="dossierPrintableBody" class="dossier-body"></div>
+    <div class="dialog-actions no-print">
+      <button id="printDossierBtn" class="button button-primary" type="button">🖨️ Print / Save as PDF</button>
+      <button id="downloadDossierFromModal" class="button button-light" type="button">⬇ Download JSON</button>
+      <button id="closeDossierBtn" class="button button-light" type="button">Close</button>
+    </div>
+  </dialog>
+  <script src="/js/app.js"></script>
+</body>
+</html>
