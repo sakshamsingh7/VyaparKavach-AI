@@ -87,15 +87,6 @@ The app has no authentication, role-based access, durable consent ledger, formal
 
 See `PITCH_ONE_PAGER.md` for the target segment, market sizing, Paytm's right to win, regulatory route and 45-day pilot.
 
-
-## 2.5-Minute Google Drive Demo Recording Script (Ready to Record)
-
-1. **0:00 – 0:20 (Hook & Live AI Readiness):** Open `http://localhost:8080`. Show the **LIVE GEMINI READY • gemini-3.8-flash** badge and the 4 KPI cards (100% Live Fail-Closed AI, 1.99 Cr MoSPI Retail Proxy, PIBPL Reg. 700, 45-Day Pilot). Briefly expand the collapsible **Scope & Compliance Notice** to show judges regulatory maturity without cluttering the screen.
-2. **0:20 – 1:15 (Workflow 1 — Live Pre-Incident Evidence Assessment):** Click **⚡ Load Synthetic Demo Kit (Non-PII)** (loads synthetic shop + wholesale GST invoice thumbnails cleanly—zero real PII on a Free Tier key!). Tick the explicit AI consent checkbox and click **Run live AI evidence assessment**. Walk judges through the real Gemini 3.8 Flash output: observed kirana shelving, Voltas deep freezer, exposed MCB wiring safety observation, extracted GST invoice fields, server-side `TEXT_MATCH` checks, and reviewer evidence gaps.
-3. **1:15 – 1:55 (Workflow 2 — Live Before-vs-After Incident Comparison):** Switch to **Tab 2**. Note the stored baseline Assessment ID. Click **⚡ Load Synthetic Incident Photo (Non-PII)**, tick consent, and click **Compare incident evidence with AI**. Show Gemini's live structural continuity assessment, observed water/soot damage differences, and explicit decision boundaries for the insurer's claims team.
-4. **1:55 – 2:20 (Fail-Closed & Privacy Controls):** Click **Download evidence JSON** and show **Delete assessment and baseline** wiping the baseline image from JVM memory. Mention that clearing the Gemini key makes both workflows fail cleanly (`503`)—proving AI is the core engine.
-5. **2:20 – 2:40 (Paytm Business Case & 45-Day Pilot):** Open **Tab 3** to highlight PIBPL Reg. 700, exclusion of PPBL (cancelled Apr 2026), Phase 1 → Phase 2 Paytm moat, illustrative ₹32–₹82 Cr GWP upside, and the single 45-day prove/kill metric (≥50% staff time reduction).
-
 ## Synthetic Non-PII Demo Assets (`demo-samples/`)
 Three synthetic, zero-PII test images are included in `demo-samples/` (and wired into the UI's synthetic loader buttons) so you can safely demonstrate live Gemini Vision without exposing real merchant personal documents:
 - `demo-samples/sharma_kirana_shop.jpg`
