@@ -28,6 +28,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('invoicePhoto').addEventListener('change', (e) => loadImage(e, 'invoicePhoto', 'invoiceFileName', 'invoicePreview', 'invoicePlaceholder'));
   $('incidentPhoto').addEventListener('change', (e) => loadImage(e, 'incidentPhoto', 'incidentFileName', 'incidentPreview', 'incidentPlaceholder'));
   $('firDocument').addEventListener('change', (e) => loadImage(e, 'firDocument', 'firFileName', 'firPreview', 'firPlaceholder'));
+  if ($('extraShopPhotos')) $('extraShopPhotos').addEventListener('change', handleExtraShopPhotos);
+  if ($('shopVideo')) $('shopVideo').addEventListener('change', handleShopVideoSelect);
   $('loadFirDemo').addEventListener('click', loadSyntheticFirDemo);
   $('downloadDossierJson').addEventListener('click', downloadUnifiedClaimDossier);
   $('openDossierModal').addEventListener('click', openClaimDossierModal);
@@ -61,6 +63,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   $('replaySoundbox').addEventListener('click', () => { if (state.lastVoiceText) speakText(state.lastVoiceText); });
   $('closeSoundbox').addEventListener('click', closeSoundbox);
 
+  initCustomSelects();
+  initLivePhoneMirror();
   updatePhase2Labels();
   await refreshConfig();
 });
@@ -69,6 +73,7 @@ function switchPanel(id, button) {
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === button));
   if (id === 'phase2Panel') refreshPhase2LinkStatus();
+  syncPhoneTabForDesktopPanel(id);
 }
 
 function setVoiceLang(lang) {
@@ -82,11 +87,13 @@ function announceSoundbox(text) {
   $('soundboxText').textContent = text;
   $('soundboxBar').classList.remove('hidden');
   speakText(text);
+  showPhoneSoundboxToast(text);
 }
 
 function closeSoundbox() {
   $('soundboxBar').classList.add('hidden');
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  hidePhoneSoundboxToast();
 }
 
 function speakText(text) {
@@ -103,13 +110,14 @@ async function refreshConfig() {
     const res = await fetch('/api/v1/config');
     const cfg = await res.json();
     updateEngine(cfg.aiConfigured, cfg.activeModel);
-    $('geminiModel').value = cfg.activeModel || 'gemini-3.8-flash';
+    $('geminiModel').value = cfg.activeModel || 'gemini-3.8-flash'; syncCustomSelects();
   } catch (err) { updateEngine(false, ''); }
 }
 
 function updateEngine(ready, model) {
   $('engineStatus').className = `status ${ready ? 'status-on' : 'status-off'}`;
   $('engineStatus').textContent = ready ? `LIVE GEMINI READY • ${model}` : 'AI KEY REQUIRED';
+  syncPhoneEngineBadge(ready);
 }
 
 async function saveGeminiConfig() {
@@ -165,6 +173,7 @@ async function loadImage(event, stateKey, labelId, previewId, placeholderId) {
     state[stateKey] = dataUrl;
     $(labelId).textContent = `${file.name} • ${(file.size / 1024 / 1024).toFixed(1)} MB`;
     setPreview(previewId, placeholderId, dataUrl);
+    if (typeof syncPhoneDraftPhotos === 'function') syncPhoneDraftPhotos();
   } catch (err) {
     state[stateKey] = null; setPreview(previewId, placeholderId, null);
     event.target.value = ''; alert(`Could not read image: ${err.message}`);
@@ -198,6 +207,7 @@ async function loadSyntheticDemoKit(variant) {
     setPreview('invoicePreview', 'invoicePlaceholder', invoiceData);
     $('shopFileName').textContent = `${shopFile} (photorealistic non-PII)`;
     $('invoiceFileName').textContent = 'sharma_wholesale_bill.jpg (photorealistic non-PII)';
+    syncPhoneDraftPhotos();
     $('assessmentState').textContent = 'Photorealistic kit loaded — tick consent & run live AI';
   } catch (err) { alert(err.message); }
   finally { btn.disabled = false; btn.textContent = origTxt; }
@@ -209,7 +219,7 @@ async function loadSyntheticIncidentPhoto() {
   btn.disabled = true; btn.textContent = 'Loading incident photo…';
   try {
     const incidentData = await fetchSampleAsDataUrl('/demo-samples/sharma_damaged_shop.jpg');
-    $('incidentType').value = 'Fire';
+    $('incidentType').value = 'Fire'; syncCustomSelects();
     $('incidentDescription').value = 'Monsoon water ingress combined with electrical short-circuit near MCB box; fire extinguisher used and lower cartons waterlogged.';
     state.incidentPhoto = incidentData;
     setPreview('incidentPreview', 'incidentPlaceholder', incidentData);
@@ -225,7 +235,7 @@ async function loadSyntheticFirDemo() {
   btn.disabled = true; btn.textContent = 'Loading FIR…';
   try {
     const firData = await fetchSampleAsDataUrl('/demo-samples/sharma_incident_fir.jpg');
-    $('incidentType').value = 'Burglary / forced entry';
+    $('incidentType').value = 'Burglary / forced entry'; syncCustomSelects();
     if (!$('incidentDescription').value.trim()) {
       $('incidentDescription').value = 'Front rolling shutter locks pried open overnight; reported missing FMCG cartons, damaged counter, water seepage, and discharged fire extinguisher. Police FIR-0412/2026-SEC58-NOIDA attached.';
     }
@@ -253,6 +263,7 @@ async function submitAssessment(event) {
   if (!state.shopPhoto || !state.invoicePhoto) { alert('Upload both a shop photo and supplier invoice (or click Load Safe/Hazard Kit).'); return; }
   if (!$('assessmentConsent').checked) { alert('Consent is required before sending images to the AI processor.'); return; }
   setBusy('assessment', true);
+  mirrorPhoneScanning('scan', 'Analyzing shop & GST bill via Live Gemini…');
   try {
     const payload = {
       businessName:$('businessName').value.trim(),
@@ -291,16 +302,18 @@ async function submitAssessment(event) {
     $('incidentState').textContent = 'Baseline available';
     $('incidentEmpty').innerHTML = '<div class="empty-symbol">◫</div><strong>Baseline image stored</strong><span>Upload an incident photo or click <b>Load Photorealistic Flood/Fire Incident</b>.</span>';
     refreshPhase2LinkStatus();
-  } catch (err) { showError('assessment', err.message); }
+    syncPhonePhase1(data);
+  } catch (err) { showError('assessment', err.message); mirrorPhoneError('scan', err.message); }
   finally { setBusy('assessment', false); }
 }
 
 async function submitIncident(event) {
   event.preventDefault();
-  if (!state.assessment) { alert('Complete Workflow 01 first.'); return; }
+  if (!state.assessment) { alert('Complete Phase 1 first.'); return; }
   if (!state.incidentPhoto) { alert('Upload an incident photograph.'); return; }
   if (!$('incidentConsent').checked) { alert('Consent is required before sending both images to the AI processor.'); return; }
   setBusy('incident', true);
+  mirrorPhoneScanning('claims', 'Comparing Before vs. After & Police FIR via Live Gemini…');
   try {
     const data = await postJson('/api/v1/incidents', {
       assessmentId:state.assessment.assessmentId, incidentType:$('incidentType').value,
@@ -312,7 +325,8 @@ async function submitIncident(event) {
     showOnly('incident', 'output');
     $('incidentActions').classList.remove('hidden');
     $('incidentState').textContent = data.firDocumentProvided ? 'Live AI diff + FIR OCR ready' : 'Live AI comparison ready';
-  } catch (err) { showError('incident', err.message); }
+    syncPhoneIncident(data);
+  } catch (err) { showError('incident', err.message); mirrorPhoneError('claims', err.message); }
   finally { setBusy('incident', false); }
 }
 
@@ -324,7 +338,7 @@ function refreshPhase2LinkStatus() {
     const invTotal = state.assessment.aiFindings?.invoice?.totalAmountInr || 'N/A';
     $('p2LinkStatus').innerHTML = `Grounded LIVE in Phase 1 Assessment <code>${esc(state.assessment.assessmentId)}</code> (${esc(state.assessment.businessName)} • Live OCR Invoice: <b>${esc(invTotal)}</b>)`;
   } else {
-    $('p2LinkStatus').textContent = 'Standalone preview mode — Run Tab 1 Live AI first to ground Phase 2 automatically on your real shop photo & wholesale bill!';
+    $('p2LinkStatus').textContent = 'Standalone preview mode — Run Phase 1 Live AI first to ground Phase 2 automatically on your real shop photo & wholesale bill!';
   }
 }
 
@@ -400,9 +414,10 @@ async function runPhase2Simulation(randomize) {
     const data = await postJson('/api/v1/phase2/simulate', payload);
     state.lastPhase2 = data;
     renderPhase2(data);
+    syncPhonePhase2(data);
     $('p2Empty').classList.add('hidden');
     $('p2Output').classList.remove('hidden');
-    $('p2StatusBadge').textContent = `${data.decisionEngine.decisionStatus} • Trust ${data.decisionEngine.paytmTrustScore}/100`;
+    $('p2StatusBadge').textContent = `${data.decisionEngine.decisionStatus === 'STP_APPROVED' ? 'AUTO_APPROVED (Eligible)' : data.decisionEngine.decisionStatus} • Trust ${data.decisionEngine.paytmTrustScore}/100`;
   } catch (err) {
     alert('Phase 2 simulation failed: ' + err.message);
   } finally {
@@ -416,6 +431,7 @@ function renderPhase2(d) {
   const gps = d.gpsVerification;
   const tri = d.triangulation;
   const q = d.quote;
+  const decLabel = dec.decisionStatus === 'STP_APPROVED' ? 'AUTO_APPROVED (Eligible)' : dec.decisionStatus;
   const decClass = dec.decisionStatus === 'STP_APPROVED' ? 'dec-pass' : (dec.decisionStatus === 'CAPPED_TO_GMV' ? 'dec-warn' : 'dec-fail');
   const maxGmv = Math.max(...tel.sixMonthGmvSeriesInr, 1);
   const months = ['M-5','M-4','M-3','M-2','M-1','Now'];
@@ -425,7 +441,7 @@ function renderPhase2(d) {
     <div class="decision-hero ${decClass}">
       <div>
         <div style="font-size:9.5px; font-weight:800; letter-spacing:.5px;">${esc(d.simulationBadge)}</div>
-        <div style="font-size:15px; font-weight:800; margin-top:3px;">${esc(dec.decisionStatus)} — ${esc(d.businessName)}</div>
+        <div style="font-size:15px; font-weight:800; margin-top:3px;">${esc(decLabel)} — ${esc(d.businessName)}</div>
         <div style="font-size:11px; margin-top:2px;">${esc(dec.actionSummary)}</div>
       </div>
       <div class="trust-pill">${dec.paytmTrustScore}<small>TRUST</small></div>
@@ -559,6 +575,7 @@ async function runPhase2Parametric() {
     `;
     const voice = state.voiceLang === 'hi' ? res.soundboxVoiceScriptHi : res.soundboxVoiceScriptEn;
     announceSoundbox(voice);
+    syncPhoneParametric(res);
   } catch (err) { alert(err.message); }
 }
 
@@ -657,10 +674,16 @@ function row(label, value) {
   return `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
 }
 function listText(value) { return Array.isArray(value) ? value.join('; ') : value; }
+function flatVal(v) {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) return v.map(flatVal).join(', ');
+  if (typeof v === 'object') return Object.entries(v).map(([k, val]) => `${pretty(k)}: ${flatVal(val)}`).join(' • ');
+  return String(v);
+}
 function renderArray(title, arr) {
   if (!Array.isArray(arr) || !arr.length) return '';
   const items = arr.map(item => {
-    if (item && typeof item === 'object') return `<li>${Object.entries(item).map(([k,v]) => `<span><b>${esc(pretty(k))}:</b> ${esc(Array.isArray(v) ? v.join(', ') : v)}</span>`).join('')}</li>`;
+    if (item && typeof item === 'object') return `<li>${Object.entries(item).map(([k,v]) => `<span><b>${esc(pretty(k))}:</b> ${esc(flatVal(v))}</span>`).join('')}</li>`;
     return `<li>${esc(item)}</li>`;
   }).join('');
   return `<div class="sublist"><b>${esc(title)}</b><ul>${items}</ul></div>`;
@@ -704,6 +727,7 @@ async function deleteAssessment() {
     $('invoiceFileName').textContent = 'Upload a recent distributor / supplier invoice';
     $('incidentFileName').textContent = 'Upload a clear post-incident image';
     refreshPhase2LinkStatus();
+    resetLivePhoneMirror();
   } catch (err) { alert(err.message); }
 }
 
@@ -716,7 +740,7 @@ function buildUnifiedClaimDossier() {
     regulatoryBoundary: 'Prepared by AI for human broker/insurer claims review. The licensed general insurer retains sole authority over coverage, liability, quantum, and claim settlement.',
     tab1_phase1BaselineEvidence: state.assessment || 'NOT_RUN',
     tab2_phase1IncidentAndFirComparison: state.lastIncident || 'NOT_RUN',
-    tab3_phase2PaytmEcosystemSandbox: state.lastPhase2 || 'NOT_RUN (Run Tab 3 to include simulated Paytm Soundbox/GPS/GMV data)',
+    phase2_paytmEcosystemSandbox: state.lastPhase2 || 'NOT_RUN (Run Phase 2 to include simulated Paytm Soundbox/GPS/GMV data)',
     tab3_phase2ParametricMonsoonTrigger: state.lastParametric || 'NOT_RUN'
   };
 }
@@ -753,7 +777,7 @@ function openClaimDossierModal() {
     </div>
 
     <div class="dossier-sec">
-      <h5>Section 1 — Tab 1: Pre-Incident Baseline Evidence (100% Live Gemini AI)</h5>
+      <h5>Section 1 — Phase 1: Pre-Incident Baseline Evidence (100% Live Gemini AI)</h5>
       ${t1 ? `
         <div class="dossier-grid">
           <div><b>Assessment ID:</b> ${esc(t1.assessmentId)}</div>
@@ -768,11 +792,11 @@ function openClaimDossierModal() {
           <div><b>Server Checks:</b> ${(t1.evidenceChecks || []).map(c => `${esc(c.check)}: ${esc(c.status)}`).join(' | ')}</div>
         </div>
         <p style="margin-top:6px;"><b>AI Baseline Summary:</b> ${esc(t1.aiFindings?.summary)}</p>
-      ` : '<p>Tab 1 Baseline Assessment not yet run.</p>'}
+      ` : '<p>Phase 1 Baseline Assessment not yet run.</p>'}
     </div>
 
     <div class="dossier-sec">
-      <h5>Section 2 — Tab 2: Incident Visual Diff &amp; FIR Extraction (100% Live Gemini AI)</h5>
+      <h5>Section 2 — Claim &amp; Dossier: Incident Visual Diff &amp; FIR Extraction (100% Live Gemini AI)</h5>
       ${t2 ? `
         <div class="dossier-grid">
           <div><b>Incident Review ID:</b> ${esc(t2.reviewId)}</div>
@@ -788,27 +812,591 @@ function openClaimDossierModal() {
         </div>
         <p style="margin-top:6px;"><b>Continuity &amp; Damage Summary:</b> ${esc(t2.aiFindings?.summary)}</p>
         ${Array.isArray(t2.aiFindings?.visibleChanges) ? `<ul style="margin:4px 0 0 16px;">${t2.aiFindings.visibleChanges.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}
-      ` : '<p>Tab 2 Incident Comparison not yet run.</p>'}
+      ` : '<p>Claim &amp; Dossier Incident Comparison not yet run.</p>'}
     </div>
 
     <div class="dossier-sec">
-      <h5>Section 3 — Tab 3: Phase 2 Paytm Soundbox, GPS &amp; GMV Context (Sandbox Simulation)</h5>
+      <h5>Section 3 — Phase 2: Paytm Soundbox, Sales &amp; Location Check (Sandbox Simulation)</h5>
       ${t3 ? `
         <div class="dossier-grid">
           <div><b>Simulated Paytm MID:</b> ${esc(t3.paytmTelemetry.simulatedMid)}</div>
           <div><b>Soundbox Device ID:</b> ${esc(t3.paytmTelemetry.soundboxDeviceId)} (Pin ${esc(t3.paytmTelemetry.registeredPinCode)})</div>
           <div><b>Monthly Soundbox GMV:</b> ${inr(t3.paytmTelemetry.monthlyPaytmGmvInr)}/mo</div>
           <div><b>GPS Geo-Lock:</b> ${t3.gpsVerification.distanceMeters} m (${t3.gpsVerification.geofencePassed ? 'PASS ✓' : 'FAIL ✕'})</div>
-          <div><b>Paytm Trust Decision:</b> ${esc(t3.decisionEngine.decisionStatus)} (${t3.decisionEngine.paytmTrustScore}/100)</div>
+          <div><b>Paytm Trust Decision:</b> ${esc(t3.decisionEngine.decisionStatus === 'STP_APPROVED' ? 'AUTO_APPROVED (Eligible)' : t3.decisionEngine.decisionStatus)} (${t3.decisionEngine.paytmTrustScore}/100)</div>
           <div><b>Triangulated Value at Risk:</b> ${inr(t3.triangulation.totalValueAtRiskInr)}</div>
           <div><b>Illustrative BSUS Cover:</b> ${inr(t3.quote.totalIllustrativeCoverInr)}</div>
           <div><b>Parametric Monsoon:</b> ${par ? (par.triggered ? `TRIGGERED (${par.rainfallMm24Hr}mm → ${inr(par.illustrativeReliefPayoutInr)} relief)` : `Below threshold (${par.rainfallMm24Hr}mm)`) : 'Not evaluated'}</div>
         </div>
         <p class="fineprint" style="margin-top:6px;">${esc(t3.sandboxDisclaimer)}</p>
-      ` : '<p>Tab 3 Phase 2 Paytm Sandbox has not been run in this session yet (run Tab 3 first to include Soundbox/GPS/GMV telemetry in this dossier).</p>'}
+      ` : '<p>Phase 2 Paytm Sandbox has not been run in this session yet (run Phase 2 first to include simulated Soundbox/sales/location telemetry in this dossier).</p>'}
     </div>
 
     <div class="fineprint boundary-note">${esc(d.regulatoryBoundary)}</div>
   `;
   $('dossierDialog').showModal();
+}
+
+
+function handleExtraShopPhotos(e) {
+  const files = Array.from(e.target.files || []);
+  const strip = $('extraPhotosThumbs');
+  if (!files.length) {
+    $('extraPhotosFileName').textContent = 'Add storage room, shutter, wiring angles';
+    if (strip) { strip.innerHTML = ''; strip.classList.add('hidden'); }
+    return;
+  }
+  $('extraPhotosFileName').textContent = `${files.length} extra photo(s) queued (multi-angle)`;
+  if (strip) {
+    strip.innerHTML = '';
+    files.slice(0, 6).forEach((f) => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(f);
+      img.alt = f.name;
+      strip.appendChild(img);
+    });
+    strip.classList.remove('hidden');
+  }
+}
+
+function handleShopVideoSelect(e) {
+  const file = e.target.files?.[0];
+  if (!file) {
+    $('shopVideoFileName').textContent = 'MP4 / MOV / WebM (15–30s shop pan)';
+    return;
+  }
+  const mb = (file.size / (1024 * 1024)).toFixed(1);
+  $('shopVideoFileName').textContent = `${file.name} (${mb} MB) — Enterprise video ready`;
+}
+
+// Custom Dropdown Enhancement (replaces buggy Windows Chromium tiny native <option> popups)
+function initCustomSelects() {
+  document.querySelectorAll('select').forEach((sel) => {
+    if (sel.dataset.cselectInit === '1') return;
+    sel.dataset.cselectInit = '1';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'cselect';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'cselect-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'cselect-label';
+
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('class', 'cselect-chevron');
+    chevron.setAttribute('viewBox', '0 0 24 24');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('stroke', 'currentColor');
+    chevron.setAttribute('stroke-width', '2.4');
+    chevron.setAttribute('stroke-linecap', 'round');
+    chevron.setAttribute('stroke-linejoin', 'round');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', '6 9 12 15 18 9');
+    chevron.appendChild(poly);
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(chevron);
+
+    const menu = document.createElement('div');
+    menu.className = 'cselect-menu';
+    menu.setAttribute('role', 'listbox');
+
+    const syncOne = () => {
+      const activeOpt = sel.options[sel.selectedIndex] || sel.options[0];
+      labelSpan.textContent = activeOpt ? activeOpt.textContent : '';
+      menu.innerHTML = '';
+      Array.from(sel.options).forEach((opt) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'cselect-option' + (opt.value === sel.value ? ' selected' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', opt.value === sel.value ? 'true' : 'false');
+        item.innerHTML = `<span>${esc(opt.textContent)}</span><span class="cselect-check">✓</span>`;
+        item.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (sel.value !== opt.value) {
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          syncOne();
+          wrap.classList.remove('open');
+          trigger.setAttribute('aria-expanded', 'false');
+        });
+        menu.appendChild(item);
+      });
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const willOpen = !wrap.classList.contains('open');
+      closeAllCustomSelects();
+      if (willOpen) {
+        syncOne();
+        wrap.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    sel.addEventListener('change', syncOne);
+    sel._syncCustomSelect = syncOne;
+
+    sel.parentNode.insertBefore(wrap, sel);
+    sel.classList.add('cselect-native');
+    wrap.appendChild(sel);
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    syncOne();
+  });
+
+  if (!window._cselectGlobalsBound) {
+    window._cselectGlobalsBound = true;
+    document.addEventListener('click', () => closeAllCustomSelects());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllCustomSelects();
+    });
+  }
+}
+
+function closeAllCustomSelects() {
+  document.querySelectorAll('.cselect.open').forEach((w) => {
+    w.classList.remove('open');
+    const t = w.querySelector('.cselect-trigger');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function syncCustomSelects() {
+  document.querySelectorAll('select').forEach((sel) => {
+    if (typeof sel._syncCustomSelect === 'function') sel._syncCustomSelect();
+  });
+}
+
+// =============================================================================
+// SIDE-BY-SIDE LIVE PAYTM FOR BUSINESS PHONE MIRROR (v6)
+// =============================================================================
+function initLivePhoneMirror() {
+  const shell = $('workbenchShell');
+  const toggleBtn = $('togglePhoneMirror');
+  if (!shell || !toggleBtn) return;
+
+  const updateClock = () => {
+    const now = new Date();
+    const el = $('lpClock');
+    if (el) el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  };
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  toggleBtn.addEventListener('click', () => {
+    const on = shell.classList.toggle('mirror-on');
+    toggleBtn.textContent = on ? '📱 Live Phone: ON' : '📱 Live Phone: OFF';
+  });
+
+  document.querySelectorAll('[data-lp-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchPhoneTab(btn.dataset.lpTab));
+  });
+
+  const sbxClose = $('lpSbxClose');
+  if (sbxClose) sbxClose.addEventListener('click', () => hidePhoneSoundboxToast());
+
+  const testVoice = $('lpTestVoiceBtn');
+  if (testVoice) {
+    testVoice.addEventListener('click', () => {
+      const msg = state.voiceLang === 'hi'
+        ? 'Paytm par 485 rupaye prapt hue. Aapki dukan VyaparKavach se surakshit hai.'
+        : 'Paytm Soundbox Active! Sharma Kirana is protected by VyaparKavach AI via PIBPL.';
+      announceSoundbox(msg);
+    });
+  }
+
+  // Sync merchant name & location live as user types or loads demo kits
+  ['businessName', 'location'].forEach((id) => {
+    const inp = $(id);
+    if (inp) inp.addEventListener('input', syncPhoneMerchantHeader);
+  });
+}
+
+function syncPhoneMerchantHeader() {
+  const name = ($('businessName')?.value || '').trim() || 'Sharma Kirana & General Store';
+  const loc = ($('location')?.value || '').trim() || 'Sector 62, Noida';
+  const nameEl = $('lpShopName');
+  const locEl = $('lpShopLoc');
+  const avEl = $('lpAvatar');
+  if (nameEl) nameEl.textContent = name;
+  if (locEl) locEl.textContent = `${loc} • Soundbox 4G Live`;
+  if (avEl) {
+    const parts = name.split(/\s+/).filter(Boolean);
+    avEl.textContent = ((parts[0]?.[0] || 'S') + (parts[1]?.[0] || 'K')).toUpperCase();
+  }
+}
+
+function syncPhoneEngineBadge(ready) {
+  const b = $('lpAiBadge');
+  if (!b) return;
+  b.className = `lp-ai-pill ${ready ? 'on' : 'off'}`;
+  b.textContent = ready ? 'AI LIVE' : 'AI OFF';
+}
+
+function switchPhoneTab(tabName) {
+  document.querySelectorAll('.lp-screen').forEach((s) => s.classList.remove('active'));
+  const scr = $('lp-scr-' + tabName);
+  if (scr) scr.classList.add('active');
+  document.querySelectorAll('.lp-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.lpTab === tabName));
+  const vp = $('lpViewport');
+  if (vp) vp.scrollTop = 0;
+}
+
+function syncPhoneTabForDesktopPanel(panelId) {
+  if (panelId === 'assessmentPanel') switchPhoneTab(state.assessment ? 'scan' : 'home');
+  else if (panelId === 'phase2Panel') switchPhoneTab(state.lastPhase2 ? 'cover' : 'home');
+  else if (panelId === 'incidentPanel') switchPhoneTab('claims');
+  else switchPhoneTab('home');
+}
+
+function showPhoneSoundboxToast(text) {
+  const t = $('lpSbxToast');
+  const txt = $('lpSbxText');
+  if (!t || !txt) return;
+  txt.textContent = text;
+  t.classList.remove('hidden');
+}
+
+function hidePhoneSoundboxToast() {
+  const t = $('lpSbxToast');
+  if (t) t.classList.add('hidden');
+}
+
+function lpBadgeClass(val) {
+  const s = String(val || '').toUpperCase();
+  if (s === 'GOOD' || s === 'LOW' || s === 'CLEAR' || s === 'PASS' || s === 'TEXT_MATCH') return 'pass';
+  if (s === 'POOR' || s === 'HIGH' || s === 'FAIL' || s === 'MISMATCH') return 'fail';
+  if (s === 'FAIR' || s === 'MEDIUM' || s === 'REVIEW' || s === 'PARTLY_OBSTRUCTED') return 'warn';
+  return 'neutral';
+}
+
+function mirrorPhoneScanning(tab, msg) {
+  syncPhoneMerchantHeader();
+  switchPhoneTab(tab);
+  const stepEl = tab === 'scan' ? $('lpStep1') : $('lpStep3');
+  if (stepEl) stepEl.className = 'lp-step busy';
+  const target = tab === 'scan' ? $('lpScanContent') : $('lpClaimsContent');
+  if (target) {
+    target.innerHTML = `<div class="lp-card" style="text-align:center;padding:24px 12px;">
+      <div class="spinner" style="margin:0 auto 10px;"></div>
+      <strong style="font-size:12px;color:#002970;">${esc(msg)}</strong>
+      <div style="font-size:10px;color:#64748b;margin-top:4px;">Live fail-closed Gemini 3 Flash inference</div>
+    </div>`;
+  }
+}
+
+function mirrorPhoneError(tab, errMsg) {
+  const target = tab === 'scan' ? $('lpScanContent') : $('lpClaimsContent');
+  if (target) {
+    target.innerHTML = `<div class="lp-obs haz">
+      <div class="lp-obs-h"><strong>AI Call Failed Closed</strong><span class="lp-b fail">ERROR</span></div>
+      <div class="lp-obs-b">${esc(errMsg)}</div>
+    </div>`;
+  }
+}
+
+function renderLpAssets(assets) {
+  if (!Array.isArray(assets) || !assets.length) {
+    return '<div class="lp-obs"><div class="lp-obs-h"><strong>Standard retail fixtures</strong></div></div>';
+  }
+  return assets.map((a) => {
+    if (typeof a === 'string') return `<div class="lp-obs"><div class="lp-obs-h"><strong>${esc(a)}</strong></div></div>`;
+    const title = a.item || a.name || a.asset || 'Detected Asset';
+    const cond = a.condition || a.status || '';
+    const ev = a.visualEvidence || a.evidence || a.description || '';
+    if (!a.item && !a.name && !a.asset) return `<div class="lp-obs"><div class="lp-obs-b">${esc(flatVal(a))}</div></div>`;
+    return `<div class="lp-obs">
+      <div class="lp-obs-h"><strong>${esc(title)}</strong>${cond ? `<span class="lp-b ${lpBadgeClass(cond)}">${esc(cond)}</span>` : ''}</div>
+      ${ev ? `<div class="lp-obs-b">${esc(ev)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderLpHazards(hazards) {
+  if (!Array.isArray(hazards) || !hazards.length) {
+    return '<div class="lp-obs ok"><div class="lp-obs-h"><strong>No major hazards detected</strong><span class="lp-b pass">SAFE</span></div></div>';
+  }
+  return hazards.map((h) => {
+    if (typeof h === 'string') return `<div class="lp-obs"><div class="lp-obs-b">${esc(h)}</div></div>`;
+    const issue = h.issue || h.hazard || h.observation || 'Safety Observation';
+    const sev = h.severity || h.level || '';
+    const ev = h.visualEvidence || h.evidence || '';
+    const act = h.suggestedAction || h.action || '';
+    const isHaz = /high|medium/i.test(sev);
+    if (!h.issue && !h.hazard && !h.observation) return `<div class="lp-obs"><div class="lp-obs-b">${esc(flatVal(h))}</div></div>`;
+    return `<div class="lp-obs ${isHaz ? 'haz' : ''}">
+      <div class="lp-obs-h"><strong>${esc(issue)}</strong>${sev ? `<span class="lp-b ${lpBadgeClass(sev)}">${esc(sev)}</span>` : ''}</div>
+      ${ev ? `<div class="lp-obs-b">${esc(ev)}</div>` : ''}
+      ${act ? `<div class="lp-obs-a">💡 ${esc(act)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderLpDamages(items) {
+  if (!Array.isArray(items) || !items.length) {
+    return '<div class="lp-obs"><div class="lp-obs-b">See summary for details.</div></div>';
+  }
+  return items.map((c) => {
+    if (typeof c === 'string') return `<div class="lp-obs haz"><div class="lp-obs-b">${esc(c)}</div></div>`;
+    const area = c.area || c.item || 'Observed Damage';
+    const conf = c.confidence || c.severity || '';
+    const obs = c.observation || c.detail || '';
+    if (!c.area && !c.observation) return `<div class="lp-obs haz"><div class="lp-obs-b">${esc(flatVal(c))}</div></div>`;
+    return `<div class="lp-obs haz">
+      <div class="lp-obs-h"><strong>${esc(area)}</strong>${conf ? `<span class="lp-b ${lpBadgeClass(conf)}">${esc(conf)}</span>` : ''}</div>
+      ${obs ? `<div class="lp-obs-b">${esc(obs)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function syncPhonePhase1(d) {
+  syncPhoneMerchantHeader();
+  const f = d.aiFindings || {};
+  const shop = f.shop || {};
+  const inv = f.invoice || {};
+  const assets = Array.isArray(shop.visibleAssets) ? shop.visibleAssets : [];
+  const hazards = Array.isArray(shop.safetyObservations) ? shop.safetyObservations : [];
+  const checks = Array.isArray(d.evidenceChecks) ? d.evidenceChecks : [];
+
+  const target = $('lpScanContent');
+  if (target) {
+    target.innerHTML = `
+      <div class="lp-banner ok">
+        <div>
+          <strong>LIVE AI EVIDENCE READY</strong>
+          <small>${esc(d.assessmentId)} • ${esc(d.aiEngine)}</small>
+        </div>
+        <div class="sc">✓</div>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">Wholesale GST Bill (Live OCR)</div>
+        <div class="lp-kv">
+          <div><small>Extracted Total</small><strong>${esc(inv.totalAmountInr || 'Not legible')}</strong></div>
+          <div><small>Buyer GSTIN</small><strong>${esc(inv.buyerGstin || 'N/A')}</strong></div>
+          <div><small>Supplier</small><strong>${esc(inv.supplierName || 'N/A')}</strong></div>
+          <div><small>Signage</small><strong>${esc(shop.visibleBusinessName || 'Verified')}</strong></div>
+        </div>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">Detected Shop Assets (${assets.length})</div>
+        <div class="lp-obs-list">${renderLpAssets(assets)}</div>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">Safety Observations (${hazards.length})</div>
+        <div class="lp-obs-list">${renderLpHazards(hazards)}</div>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">Spring Boot Checks</div>
+        ${checks.map((c) => `
+          <div class="lp-chk">
+            <div><b>${esc(c.check || 'Check')}</b><span class="d">${esc(c.explanation || '')}</span></div>
+            <span class="lp-b ${lpBadgeClass(c.status)}">${esc(c.status)}</span>
+          </div>`).join('')}
+      </div>
+    `;
+  }
+
+  // Update Home timeline & card
+  const s1 = $('lpStep1');
+  if (s1) { s1.className = 'lp-step done'; $('lpStep1Txt').textContent = `${assets.length} assets • Bill ${inv.totalAmountInr || 'extracted'}`; }
+  const card = $('lpLiveStatusCard');
+  if (card && !state.lastPhase2) {
+    card.className = 'lp-card lp-status-card ok';
+    $('lpStatusPill').textContent = '✓ PHASE 1 AI SCAN COMPLETE';
+    $('lpStatusScore').textContent = `${assets.length} ASSETS`;
+    $('lpStatusTitle').textContent = `Bill OCR: ${inv.totalAmountInr || 'Verified'}`;
+    $('lpStatusSub').textContent = 'Ready for Phase 2 4-Layer Fraud Shield & daily BSUS quote.';
+  }
+  switchPhoneTab('scan');
+}
+
+function syncPhonePhase2(d) {
+  syncPhoneMerchantHeader();
+  const dec = d.decisionEngine;
+  const tri = d.triangulation;
+  const q = d.quote;
+  const cls = dec.paytmTrustScore >= 80 ? 'ok' : (dec.paytmTrustScore >= 55 ? 'warn' : 'bad');
+  const label = dec.decisionStatus === 'STP_APPROVED' ? 'AUTO_APPROVED (Eligible)' : dec.decisionStatus;
+  const totalDaily = Math.round((q.dailySettlementDeductionInr || 0) + (q.festiveDailyAddOnInr || 0));
+
+  const target = $('lpCoverContent');
+  if (target) {
+    target.innerHTML = `
+      <div id="lpMonsoonSlot"></div>
+      <div class="lp-banner ${cls}">
+        <div>
+          <strong>${esc(label)}</strong>
+          <small>${esc(dec.actionSummary)}</small>
+        </div>
+        <div class="sc">${dec.paytmTrustScore}/100</div>
+      </div>
+
+      <div class="lp-quote">
+        <div style="font-size:8.5px;font-weight:800;color:#7dd3fc;letter-spacing:.4px;">${esc(q.brokerEntity)} • BSUS QUOTE</div>
+        <div class="lp-quote-top" style="margin-top:3px;">
+          <b>${inr(q.totalIllustrativeCoverInr)}</b>
+          <span>~₹${totalDaily}/day</span>
+        </div>
+        <small>Annual ~${inr(q.annualPremiumInr)} • Safety discount ${q.hazardDiscountAppliedPct}% • Value at Risk ${inr(tri.totalValueAtRiskInr)}</small>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">4-Layer Anti-Fraud Shield</div>
+        ${(dec.checks || []).map((c) => `
+          <div class="lp-chk">
+            <div><b>${esc(c.layer)}</b><span class="d">${esc(c.detail)}</span></div>
+            <span class="lp-b ${c.status === 'PASS' ? 'pass' : 'fail'}">${esc(c.status)}</span>
+          </div>`).join('')}
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">3-Signal Stock Triangulation</div>
+        <div class="lp-kv">
+          <div><small>Paytm (${tri.gmvWeightPct}%)</small><strong>${inr(tri.gmvSignalStockInr)}</strong></div>
+          <div><small>Bill ×3 (${tri.invoiceWeightPct}%)</small><strong>${inr(tri.invoiceSignalStockInr)}</strong></div>
+          <div><small>Vision (${tri.visionWeightPct}%)</small><strong>${inr(tri.visionAssetSignalInr)}</strong></div>
+          <div><small>Bill vs Paytm Gap</small><strong class="${tri.invoiceVsGmvVariancePct <= 65 ? 'txt-green' : 'txt-red'}">${tri.invoiceVsGmvVariancePct}%</strong></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Update Home Screen live!
+  const s2 = $('lpStep2');
+  if (s2) { s2.className = 'lp-step done'; $('lpStep2Txt').textContent = `Trust ${dec.paytmTrustScore}/100 • ${inr(q.totalIllustrativeCoverInr)} (~₹${totalDaily}/day)`; }
+
+  const card = $('lpLiveStatusCard');
+  if (card) {
+    card.className = `lp-card lp-status-card ${cls}`;
+    $('lpStatusPill').textContent = dec.paytmTrustScore >= 55 ? '🛡️ VYAPARKAVACH ACTIVE (SANDBOX)' : '🚨 INSTANT COVER BLOCKED (SIU)';
+    $('lpStatusScore').textContent = `${dec.paytmTrustScore}/100`;
+    $('lpStatusTitle').textContent = dec.paytmTrustScore >= 55 ? `${inr(q.totalIllustrativeCoverInr)} BSUS Cover` : 'Routed to Human Insurer Review';
+    $('lpStatusSub').textContent = dec.paytmTrustScore >= 55 ? `~₹${totalDaily}/day settlement deduction • PIBPL Reg. 700` : dec.actionSummary;
+  }
+
+  const settleEl = $('lpSettlementLine');
+  if (settleEl && dec.paytmTrustScore >= 55) {
+    const net = Math.max(0, 11722 - totalDaily);
+    settleEl.innerHTML = `Next Settlement: <strong>₹${net.toLocaleString('en-IN')}</strong> (after ₹${totalDaily} Kavach)`;
+  }
+
+  switchPhoneTab('cover');
+}
+
+function syncPhoneParametric(res) {
+  const slot = $('lpMonsoonSlot');
+  const html = `
+    <div class="lp-banner ${res.triggered ? 'ok' : 'warn'}">
+      <div>
+        <strong>${res.triggered ? '⚡ MONSOON RELIEF TRIGGERED' : 'WEATHER MONITORING ACTIVE'}</strong>
+        <small>${res.triggered ? `${inr(res.illustrativeReliefPayoutInr)} auto-payout (${res.rainfallMm24Hr} mm at Pin ${res.pinCode})` : `${res.rainfallMm24Hr} mm (below 85 mm threshold)`}</small>
+      </div>
+      <div class="sc">🌧️</div>
+    </div>
+  `;
+  if (slot) slot.innerHTML = html;
+  else if ($('lpCoverContent')) $('lpCoverContent').innerHTML = html;
+  switchPhoneTab('cover');
+}
+
+function syncPhoneIncident(d) {
+  const f = d.aiFindings || {};
+  const cont = f.visualContinuityAssessment || 'REVIEW';
+  const ok = /consistent/i.test(cont) && !/inconsistent/i.test(cont);
+  const dmg = Array.isArray(f.possibleDamageObservations) ? f.possibleDamageObservations : [];
+  const vis = Array.isArray(f.visibleChanges) ? f.visibleChanges : [];
+  const fir = f.firExtraction && typeof f.firExtraction === 'object' ? f.firExtraction : null;
+
+  const target = $('lpClaimsContent');
+  if (target) {
+    target.innerHTML = `
+      <div class="lp-banner ${ok ? 'ok' : 'warn'}">
+        <div>
+          <strong>CONTINUITY: ${esc(cont)}</strong>
+          <small>${esc(f.continuityReasoning || f.summary || '')}</small>
+        </div>
+        <div class="sc">${ok ? '✓' : '⚠️'}</div>
+      </div>
+
+      <div class="lp-card">
+        <div class="lp-sec-h">AI Damage Observations (${dmg.length || vis.length})</div>
+        <div class="lp-obs-list">${renderLpDamages(dmg.length ? dmg : vis)}</div>
+      </div>
+
+      ${fir ? `<div class="lp-card">
+        <div class="lp-sec-h">Police FIR Live OCR</div>
+        <div class="lp-kv">
+          <div><small>FIR Number</small><strong>${esc(fir.firNumber || 'N/A')}</strong></div>
+          <div><small>Police Station</small><strong>${esc(fir.policeStation || 'N/A')}</strong></div>
+          <div><small>Category</small><strong>${esc(fir.incidentCategory || 'N/A')}</strong></div>
+          <div><small>Reported Loss</small><strong>${esc(fir.reportedLossSummary || 'N/A')}</strong></div>
+        </div>
+      </div>` : ''}
+    `;
+  }
+
+  const s3 = $('lpStep3');
+  if (s3) { s3.className = 'lp-step done'; $('lpStep3Txt').textContent = `${cont} • ${d.firDocumentProvided ? 'FIR OCR attached' : 'Photo diff ready'}`; }
+  switchPhoneTab('claims');
+}
+
+function resetLivePhoneMirror() {
+  state.lastPhase2 = null;
+  state.lastParametric = null;
+  $('lpScanContent').innerHTML = '<div class="lp-empty-box"><div style="font-size:24px;">📷</div><strong>Assessment Deleted (DPDP)</strong><p>Baseline image wiped from server RAM. Run a new scan on the left.</p></div>';
+  $('lpClaimsContent').innerHTML = '<div class="lp-empty-box"><div style="font-size:24px;">📋</div><strong>No Incident Claim Yet</strong><p>Run Claim &amp; Dossier on the left panel.</p></div>';
+  $('lpStep1').className = 'lp-step'; $('lpStep1Txt').textContent = 'Waiting for shop + GST bill';
+  $('lpStep2').className = 'lp-step'; $('lpStep2Txt').textContent = 'Waiting for 4-layer check';
+  $('lpStep3').className = 'lp-step'; $('lpStep3Txt').textContent = 'Waiting for incident diff';
+  const card = $('lpLiveStatusCard');
+  if (card) {
+    card.className = 'lp-card lp-status-card idle';
+    $('lpStatusPill').textContent = '🛡️ SHOP INSURANCE • NOT ACTIVE';
+    $('lpStatusScore').textContent = 'NEW';
+    $('lpStatusTitle').textContent = 'Insure shop stock from ₹7–₹10/day';
+    $('lpStatusSub').textContent = 'Baseline wiped. Run Phase 1 on the left to start again.';
+  }
+  $('lpSettlementLine').innerHTML = 'Next Settlement: <strong>₹11,722</strong> → HDFC ••4821';
+  switchPhoneTab('home');
+}
+
+function syncPhoneDraftPhotos() {
+  syncPhoneMerchantHeader();
+  if (state.assessment) return;
+  if (!state.shopPhoto && !state.invoicePhoto) return;
+  const target = $('lpScanContent');
+  if (!target) return;
+  target.innerHTML = `
+    <div class="lp-card">
+      <div class="lp-sec-h">Captured Photos Ready for Live Gemini</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;text-align:center;">
+          ${state.shopPhoto ? `<img src="${state.shopPhoto}" style="width:100%;height:88px;object-fit:cover;display:block;" alt="Shop">` : '<div style="height:88px;display:grid;place-items:center;font-size:10px;color:#64748b;">Shop photo pending</div>'}
+          <div style="font-size:9.5px;font-weight:700;padding:4px;color:#002970;">Shop Photo</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;text-align:center;">
+          ${state.invoicePhoto ? `<img src="${state.invoicePhoto}" style="width:100%;height:88px;object-fit:cover;display:block;" alt="Invoice">` : '<div style="height:88px;display:grid;place-items:center;font-size:10px;color:#64748b;">GST bill pending</div>'}
+          <div style="font-size:9.5px;font-weight:700;padding:4px;color:#002970;">Wholesale GST Bill</div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:#0d875f;font-weight:700;margin-top:8px;">✓ Ready — click "Run live AI evidence assessment" on the left</div>
+    </div>
+  `;
+  const s1 = $('lpStep1');
+  if (s1) { s1.className = 'lp-step busy'; $('lpStep1Txt').textContent = 'Photos loaded — ready to scan'; }
 }

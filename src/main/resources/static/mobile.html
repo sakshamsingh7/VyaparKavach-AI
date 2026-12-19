@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#002970" />
+  <title>Paytm for Business — VyaparKavach AI Mobile Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/mobile.css?v=6" />
+</head>
+<body>
+  <div class="stage-layout">
+    <!-- Left Presenter Companion Panel (visible on desktop/projector, auto-hidden on real phones) -->
+    <aside class="presenter-panel">
+      <div class="presenter-brand">
+        <div class="paytm-wordmark">
+          <span class="pw-pay">Pay</span><span class="pw-tm">tm</span>
+          <span class="pw-biz">for Business</span>
+        </div>
+        <span class="stage-tag">IN-APP PHONE PROTOTYPE • LIVE BACKEND</span>
+      </div>
+
+      <h1 class="presenter-title">VyaparKavach AI inside Paytm for Business</h1>
+      <p class="presenter-sub">
+        Every scan, OCR extraction, 4-layer fraud score, Soundbox voice alert, and Before/After claim diff runs <strong>100% live</strong> against your Spring Boot + Gemini 3 Flash server.
+      </p>
+
+      <div class="presenter-status-card">
+        <div class="ps-row">
+          <span class="ps-label">AI Engine</span>
+          <span id="stageEngineBadge" class="status-pill off">AI KEY REQUIRED</span>
+        </div>
+        <div class="ps-actions">
+          <button id="stageConfigBtn" class="btn-outline" type="button">⚙️ Configure Gemini Key</button>
+          <div class="lang-toggle" title="Soundbox Voice Language">
+            <button id="mVoiceEn" class="lang-btn active" type="button">EN</button>
+            <button id="mVoiceHi" class="lang-btn" type="button">हिं</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-guide">
+        <div class="dg-head">Live Pitch Click-Through (2 Mins)</div>
+        <button class="dg-step active" data-goto="home" type="button">
+          <span class="dg-num">1</span>
+          <div><strong>Paytm for Business Home</strong><small>Show Today's Collection &amp; tap "Shop Insurance" next to Merchant Loans</small></div>
+        </button>
+        <button class="dg-step" data-goto="scan" type="button">
+          <span class="dg-num">2</span>
+          <div><strong>Phase 1: 2-Min Live AI Scan</strong><small>Load Sharma Kirana demo (or phone camera) → live Gemini Vision + GST OCR</small></div>
+        </button>
+        <button class="dg-step" data-goto="protect" type="button">
+          <span class="dg-num">3</span>
+          <div><strong>Phase 2: Fraud Shield, Quote &amp; Rain</strong><small>Toggle Honest vs. Spoof, play Hindi Soundbox audio &amp; test ₹5,000 Monsoon payout</small></div>
+        </button>
+        <button class="dg-step" data-goto="claims" type="button">
+          <span class="dg-num">4</span>
+          <div><strong>Claim &amp; FIR Dossier (Live AI)</strong><small>Before/After flood diff + Police FIR OCR → 1-tap printable Claim Dossier</small></div>
+        </button>
+      </div>
+
+      <div class="presenter-footer-actions">
+        <a class="btn-workbench" href="/?v=6">🖥️ Switch to Full Desktop Workbench</a>
+        <p class="lan-hint">Tip: Open <code>http://&lt;your-laptop-IP&gt;:8080/mobile.html</code> on your phone over hotspot for full-screen native mobile mode.</p>
+      </div>
+    </aside>
+
+    <!-- Center Phone Frame -->
+    <div class="phone-shell">
+      <div class="phone-bezel">
+        <!-- Android Status Bar (desktop frame only) -->
+        <div class="android-statusbar">
+          <span id="phoneClock">10:45</span>
+          <div class="phone-notch"></div>
+          <div class="status-icons">
+            <span>5G</span>
+            <span>▲</span>
+            <span class="battery-pill">94%</span>
+          </div>
+        </div>
+
+        <!-- Soundbox Floating Voice Toast inside Phone -->
+        <div id="mSoundboxToast" class="sbx-toast hidden">
+          <div class="sbx-eq"><span></span><span></span><span></span></div>
+          <div class="sbx-text-wrap">
+            <small>PAYTM SOUNDBOX VOICE ALERT</small>
+            <div id="mSoundboxText"></div>
+          </div>
+          <button id="mReplayVoice" class="sbx-btn" type="button" title="Replay">🔊</button>
+          <button id="mCloseVoice" class="sbx-btn" type="button" title="Close">×</button>
+        </div>
+
+        <!-- Scrollable App Viewport -->
+        <div class="app-viewport" id="appViewport">
+
+          <!-- ==================== SCREEN 1: PAYTM FOR BUSINESS HOME ==================== -->
+          <section id="scr-home" class="screen active">
+            <div class="paytm-home-hero">
+              <div class="ph-top">
+                <div class="ph-merchant">
+                  <div class="ph-avatar">SK</div>
+                  <div>
+                    <div class="ph-name">Sharma Kirana &amp; General Store</div>
+                    <div class="ph-sub">Paytm for Business • Sector 62, Noida</div>
+                  </div>
+                </div>
+                <div class="ph-right">
+                  <button id="phoneConfigIcon" class="ph-icon-btn" type="button" title="AI Settings">⚙️</button>
+                </div>
+              </div>
+
+              <div class="ph-live-strip">
+                <span class="sbx-live-dot"></span>
+                <span>Soundbox 4G Active • Instant Settlement ON</span>
+                <span id="phoneAiMini" class="ai-mini off">AI OFF</span>
+              </div>
+            </div>
+
+            <div class="home-body">
+              <!-- Today's Collection Card (Signature Paytm for Business card) -->
+              <div class="p-card collection-card">
+                <div class="cc-head">
+                  <div>
+                    <div class="cc-label">Today's Collection</div>
+                    <div class="cc-amount" id="homeTodayAmt">₹11,722<span class="cc-dec">.00</span></div>
+                  </div>
+                  <div class="cc-badge">28 Payments</div>
+                </div>
+                <div class="cc-divider"></div>
+                <div class="cc-foot">
+                  <span id="homeSettlementNote">Next Settlement: <strong>₹11,722</strong> → HDFC ••4821</span>
+                  <span class="cc-link">Passbook ›</span>
+                </div>
+              </div>
+
+              <!-- Dynamic Active Cover Banner (hidden until Phase 2 runs, then turns green!) -->
+              <div id="homeActivePolicyCard" class="p-card active-policy-card hidden">
+                <div class="ap-top">
+                  <span class="ap-pill">🛡️ VYAPARKAVACH ACTIVE (SANDBOX)</span>
+                  <strong id="homeTrustChip" class="ap-trust">100/100</strong>
+                </div>
+                <div class="ap-main">
+                  <div>
+                    <div class="ap-cover" id="homeCoverAmt">₹7,50,000 Cover</div>
+                    <div class="ap-sub" id="homeDailyAmt">~₹10/day settlement deduction • PIBPL</div>
+                  </div>
+                  <button class="ap-btn" data-goto="protect" type="button">Manage ›</button>
+                </div>
+              </div>
+
+              <!-- Business Services Grid (exact Paytm for Business look) -->
+              <div class="p-card">
+                <div class="sec-title">Business Services</div>
+                <div class="svc-grid">
+                  <button class="svc-item" type="button" onclick="showToast('Merchant Loans: ₹2,00,000 pre-approved limit (Existing Paytm product)')">
+                    <div class="svc-ico ico-blue">₹</div>
+                    <span>Merchant<br>Loans</span>
+                  </button>
+
+                  <button class="svc-item svc-highlight" data-goto="scan" type="button">
+                    <span class="svc-new">NEW</span>
+                    <div class="svc-ico ico-kavach">🛡️</div>
+                    <span><strong>Shop<br>Insurance</strong></span>
+                  </button>
+
+                  <button class="svc-item" type="button" onclick="playSampleSoundbox()">
+                    <div class="svc-ico ico-cyan">🔊</div>
+                    <span>Paytm<br>Soundbox</span>
+                  </button>
+
+                  <button class="svc-item" type="button" onclick="showToast('All-in-One UPI QR active for Sharma Kirana')">
+                    <div class="svc-ico ico-navy">⊞</div>
+                    <span>My QR<br>Code</span>
+                  </button>
+
+                  <button class="svc-item" data-goto="protect" type="button">
+                    <div class="svc-ico ico-green">📊</div>
+                    <span>Daily<br>Ledger</span>
+                  </button>
+
+                  <button class="svc-item" data-goto="claims" type="button">
+                    <div class="svc-ico ico-amber">📋</div>
+                    <span>File<br>Claim</span>
+                  </button>
+
+                  <button class="svc-item" type="button" onclick="showToast('Business Khata: 14 active customer accounts')">
+                    <div class="svc-ico ico-slate">📒</div>
+                    <span>Business<br>Khata</span>
+                  </button>
+
+                  <button class="svc-item" type="button" onclick="showToast('Powered by PIBPL • IRDAI Direct Broker Reg. No. 700 • Zero PPBL Rail')">
+                    <div class="svc-ico ico-slate">🏛️</div>
+                    <span>PIBPL<br>Reg. 700</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Highlighted VyaparKavach Promo Banner -->
+              <div class="kavach-promo" data-goto="scan">
+                <div class="kp-badge">POWERED BY PIBPL • IRDAI REG. NO. 700</div>
+                <div class="kp-title">Protect Your Shop Stock from ₹7–₹10/day</div>
+                <div class="kp-desc">2-min AI photo &amp; GST bill scan. Zero physical surveyor. Covers Fire, Flood, Burglary (add-on) &amp; ₹5,000 Monsoon relief.</div>
+                <div class="kp-cta">
+                  <span>Start 2-Min AI Shop Scan</span>
+                  <span>→</span>
+                </div>
+              </div>
+
+              <!-- Recent Soundbox Payments (authentic merchant app feel) -->
+              <div class="p-card">
+                <div class="sec-row">
+                  <span class="sec-title">Recent Payments</span>
+                  <span class="sec-muted">Live Feed</span>
+                </div>
+                <div class="txn-list">
+                  <div class="txn-row">
+                    <div class="txn-dot">R</div>
+                    <div class="txn-info"><strong>Rajesh Verma</strong><small>UPI • 10:38 AM • Soundbox Announced</small></div>
+                    <div class="txn-amt">+₹485</div>
+                  </div>
+                  <div class="txn-row">
+                    <div class="txn-dot">P</div>
+                    <div class="txn-info"><strong>Priya Sharma</strong><small>UPI • 10:21 AM • Soundbox Announced</small></div>
+                    <div class="txn-amt">+₹1,240</div>
+                  </div>
+                  <div class="txn-row">
+                    <div class="txn-dot">A</div>
+                    <div class="txn-info"><strong>Amit Kumar</strong><small>UPI • 09:54 AM • Soundbox Announced</small></div>
+                    <div class="txn-amt">+₹320</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN 2: PHASE 1 LIVE AI SCAN ==================== -->
+          <section id="scr-scan" class="screen">
+            <div class="sub-appbar">
+              <button class="back-btn" data-goto="home" type="button">←</button>
+              <div>
+                <div class="ab-title">Shop Insurance • AI Scan</div>
+                <div class="ab-sub">Phase 1 • 100% Live Gemini 3 Flash</div>
+              </div>
+              <span class="ab-pill">Step 1/3</span>
+            </div>
+
+            <div class="scr-body">
+              <!-- One-tap Demo Loader Strip -->
+              <div class="demo-strip">
+                <div class="ds-title">Quick Non-PII Demo Kit (or use your phone camera)</div>
+                <div class="ds-btns">
+                  <button id="mLoadSafeDemo" class="chip-btn primary" type="button">⚡ Safe Kirana</button>
+                  <button id="mLoadHazardDemo" class="chip-btn warn" type="button">⚠️ Hazard Shop</button>
+                </div>
+              </div>
+
+              <form id="mAssessForm" class="m-form">
+                <!-- Photo Upload Cards -->
+                <div class="p-card">
+                  <div class="sec-title">1. Capture Shop &amp; Wholesale Bill</div>
+                  <div class="upload-pair">
+                    <label class="m-upload-box">
+                      <input type="file" id="mShopInput" accept="image/jpeg,image/png,image/webp" capture="environment" />
+                      <img id="mShopPrev" class="m-prev hidden" alt="Shop photo preview" />
+                      <div id="mShopPh" class="m-ph">
+                        <span class="m-ph-ico">📷</span>
+                        <strong>Shop Photo</strong>
+                        <small>Shelves + Board</small>
+                      </div>
+                    </label>
+
+                    <label class="m-upload-box">
+                      <input type="file" id="mInvoiceInput" accept="image/jpeg,image/png,image/webp" capture="environment" />
+                      <img id="mInvoicePrev" class="m-prev hidden" alt="Invoice preview" />
+                      <div id="mInvoicePh" class="m-ph">
+                        <span class="m-ph-ico">🧾</span>
+                        <strong>1 GST Bill</strong>
+                        <small>Recent stock bill</small>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="upload-hint">In production, Gemini 3 Flash also accepts slow 15–30s MP4 shop walkthrough videos natively.</div>
+                </div>
+
+                <!-- Merchant Details Card -->
+                <div class="p-card">
+                  <div class="sec-title">2. Shop Details (Pre-filled from Paytm KYB)</div>
+                  <div class="m-field">
+                    <label for="mBizName">Shop Name</label>
+                    <input id="mBizName" type="text" required placeholder="e.g. Sharma Kirana & General Store" />
+                  </div>
+                  <div class="m-field-row">
+                    <div class="m-field">
+                      <label for="mBizType">Category</label>
+                      <input id="mBizType" type="text" required placeholder="Kirana store" />
+                    </div>
+                    <div class="m-field">
+                      <label for="mLocation">Location</label>
+                      <input id="mLocation" type="text" required placeholder="Sector 62, Noida" />
+                    </div>
+                  </div>
+                  <div class="m-field">
+                    <label for="mGstin">GSTIN (Optional)</label>
+                    <input id="mGstin" type="text" maxlength="20" placeholder="09AAACS1234F1Z5" />
+                  </div>
+                </div>
+
+                <!-- DPDP Consent Toggle -->
+                <label class="consent-card">
+                  <input id="mConsent" type="checkbox" checked />
+                  <span><strong>DPDP Opt-In Consent:</strong> Send these photos to Google Gemini to prepare insurer-reviewable evidence (memory-only; erasable anytime).</span>
+                </label>
+
+                <button id="mAssessSubmit" class="paytm-cta" type="submit">
+                  <span id="mAssessSubmitTxt">Scan Shop &amp; Bill with Live AI →</span>
+                </button>
+              </form>
+
+              <!-- Loading / Error / Results -->
+              <div id="mAssessLoading" class="p-card m-loader hidden">
+                <div class="spinner"></div>
+                <strong>Analyzing shop &amp; invoice via Live Gemini…</strong>
+                <small>Checking assets, fire/wiring hazards, signage &amp; GSTIN</small>
+              </div>
+              <div id="mAssessError" class="m-alert error hidden"></div>
+              <div id="mAssessResults" class="hidden"></div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN 3: PHASE 2 FRAUD SHIELD, QUOTE & MONSOON ==================== -->
+          <section id="scr-protect" class="screen">
+            <div class="sub-appbar">
+              <button class="back-btn" data-goto="home" type="button">←</button>
+              <div>
+                <div class="ab-title">Quote &amp; Anti-Fraud Shield</div>
+                <div class="ab-sub">Phase 2 • Paytm Soundbox + GPS Sandbox</div>
+              </div>
+              <span class="ab-pill">Step 2/3</span>
+            </div>
+
+            <div class="scr-body">
+              <!-- Live Link Badge -->
+              <div id="mP2LinkBanner" class="m-alert info">
+                Run Step 1 first to ground this quote on your real live Gemini GST invoice &amp; shop scan (or preview standalone below).
+              </div>
+
+              <!-- Controls Card -->
+              <div class="p-card">
+                <div class="sec-title">Scenario &amp; Phone App GPS Check</div>
+                <div class="seg-control">
+                  <button id="mProfHonest" class="seg-btn active" type="button">✅ Honest Kirana</button>
+                  <button id="mProfFraud" class="seg-btn" type="button">🚨 Fraud / Spoof</button>
+                </div>
+
+                <div class="gps-box">
+                  <div class="gps-top">
+                    <span>Phone GPS Distance (Limit ≤120m)</span>
+                    <strong id="mGpsVal" class="txt-green">18 m (Inside)</strong>
+                  </div>
+                  <input id="mGpsSlider" type="range" min="0" max="2500" step="10" value="18" />
+                  <div class="gps-foot">
+                    <small id="mGpsSrc">Soundbox has 4G SIM; Phone App checks GPS vs KYB</small>
+                    <button id="mRealGpsBtn" class="mini-pill-btn" type="button">📍 Real GPS</button>
+                  </div>
+                </div>
+
+                <div class="surge-box">
+                  <div class="gps-top">
+                    <span>Festive Surge Stock Top-Up</span>
+                    <strong id="mSurgeVal">0% (Base Cover)</strong>
+                  </div>
+                  <input id="mSurgeSlider" type="range" min="0" max="100" step="25" value="0" />
+                </div>
+
+                <label class="pledge-row">
+                  <input id="mPledgeCheck" type="checkbox" checked />
+                  <span>Hazard Mitigation Pledge (up to 10–12% safety discount)</span>
+                </label>
+
+                <button id="mRunP2Btn" class="paytm-cta" type="button">
+                  Run 4-Layer Fraud Shield &amp; Quote →
+                </button>
+              </div>
+
+              <div id="mP2Error" class="m-alert error hidden"></div>
+              <div id="mP2Results" class="hidden"></div>
+
+              <!-- Parametric Monsoon Card -->
+              <div class="p-card monsoon-card">
+                <div class="sec-row">
+                  <span class="sec-title">🌧️ Monsoon Deductible Rider</span>
+                  <span class="monsoon-pill">Trigger ≥ 85 mm</span>
+                </div>
+                <p class="m-muted-p">Automatic ₹5,000 relief on IMD heavy rain to cover the standard ₹5,000 BSUS excess — zero paperwork.</p>
+                <div class="gps-top">
+                  <span>24h IMD Rainfall (Pin <span id="mRainPin">201309</span>)</span>
+                  <strong id="mRainVal">118 mm</strong>
+                </div>
+                <input id="mRainSlider" type="range" min="0" max="180" step="2" value="118" />
+                <button id="mTriggerRainBtn" class="paytm-cta secondary" type="button">
+                  Simulate IMD Weather Trigger
+                </button>
+                <div id="mRainResult" class="hidden"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== SCREEN 4: CLAIM & FIR DOSSIER (LIVE GEMINI) ==================== -->
+          <section id="scr-claims" class="screen">
+            <div class="sub-appbar">
+              <button class="back-btn" data-goto="home" type="button">←</button>
+              <div>
+                <div class="ab-title">Instant Claim &amp; FIR Dossier</div>
+                <div class="ab-sub">100% Live Gemini Before/After Diff</div>
+              </div>
+              <span class="ab-pill">Step 3/3</span>
+            </div>
+
+            <div class="scr-body">
+              <div id="mClaimBaseBanner" class="m-alert warn">
+                Complete Step 1 (AI Shop Scan) first to store a baseline photo for Before-vs-After comparison.
+              </div>
+
+              <div class="demo-strip">
+                <div class="ds-title">Load Non-PII Incident Demo Evidence</div>
+                <div class="ds-btns">
+                  <button id="mLoadFloodBtn" class="chip-btn primary" type="button">🌊 Flood Photo</button>
+                  <button id="mLoadFirBtn" class="chip-btn warn" type="button">📄 Police FIR</button>
+                </div>
+              </div>
+
+              <form id="mIncidentForm" class="m-form">
+                <div class="p-card">
+                  <div class="sec-title">1. Incident Type &amp; Evidence Photos</div>
+                  <div class="incident-pills" id="mIncTypePills">
+                    <button type="button" class="inc-pill active" data-val="Fire">🔥 Fire</button>
+                    <button type="button" class="inc-pill" data-val="Flood / water ingress">🌊 Flood</button>
+                    <button type="button" class="inc-pill" data-val="Burglary / forced entry">🔓 Burglary</button>
+                    <button type="button" class="inc-pill" data-val="Structural damage">🧱 Structural</button>
+                  </div>
+
+                  <div class="upload-pair" style="margin-top:10px;">
+                    <label class="m-upload-box">
+                      <input type="file" id="mIncPhotoInput" accept="image/jpeg,image/png,image/webp" capture="environment" />
+                      <img id="mIncPrev" class="m-prev hidden" alt="Incident photo" />
+                      <div id="mIncPh" class="m-ph">
+                        <span class="m-ph-ico">📸</span>
+                        <strong>Damage Photo</strong>
+                        <small>Required</small>
+                      </div>
+                    </label>
+
+                    <label class="m-upload-box">
+                      <input type="file" id="mFirInput" accept="image/jpeg,image/png,image/webp" capture="environment" />
+                      <img id="mFirPrev" class="m-prev hidden" alt="FIR preview" />
+                      <div id="mFirPh" class="m-ph">
+                        <span class="m-ph-ico">🚔</span>
+                        <strong>Police FIR</strong>
+                        <small>Burglary / Optional</small>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div class="m-field" style="margin-top:10px;">
+                    <label for="mIncDesc">What Happened?</label>
+                    <textarea id="mIncDesc" rows="2" placeholder="Briefly describe damage or forced entry..."></textarea>
+                  </div>
+                </div>
+
+                <label class="consent-card">
+                  <input id="mIncConsent" type="checkbox" checked />
+                  <span><strong>DPDP Consent:</strong> Compare baseline vs. incident photo &amp; extract FIR via Live Gemini for insurer review.</span>
+                </label>
+
+                <button id="mIncSubmit" class="paytm-cta" type="submit">
+                  Compare Before vs. After (Live AI) →
+                </button>
+              </form>
+
+              <div id="mIncLoading" class="p-card m-loader hidden">
+                <div class="spinner"></div>
+                <strong>Comparing Baseline vs. Incident via Live Gemini…</strong>
+                <small>Verifying same shop premises, damage &amp; Police FIR</small>
+              </div>
+              <div id="mIncError" class="m-alert error hidden"></div>
+              <div id="mIncResults" class="hidden"></div>
+            </div>
+          </section>
+
+        </div><!-- /app-viewport -->
+
+        <!-- Fixed Paytm Bottom Navigation Bar -->
+        <nav class="bottom-nav" aria-label="App Navigation">
+          <button class="bn-item active" data-goto="home" type="button">
+            <span class="bn-ico">🏠</span>
+            <span>Home</span>
+          </button>
+          <button class="bn-item" data-goto="scan" type="button">
+            <span class="bn-ico">📷</span>
+            <span>AI Scan</span>
+          </button>
+          <button class="bn-item" data-goto="protect" type="button">
+            <span class="bn-ico">🛡️</span>
+            <span>Cover</span>
+          </button>
+          <button class="bn-item" data-goto="claims" type="button">
+            <span class="bn-ico">📋</span>
+            <span>Claims</span>
+          </button>
+        </nav>
+
+        <!-- Android Gesture Bar -->
+        <div class="android-home-bar"><span></span></div>
+
+        <!-- Subtle In-Phone Toast -->
+        <div id="phoneToast" class="phone-toast hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini Settings Dialog -->
+  <dialog id="mSettingsDialog" class="m-dialog">
+    <form method="dialog" class="md-head">
+      <h3>Configure Live Google Gemini</h3>
+      <button class="md-close" aria-label="Close">×</button>
+    </form>
+    <p class="md-sub">Held in server RAM only. Transient 503s auto-failover across Gemini 3 Flash models (never mocks).</p>
+    <div class="m-field">
+      <label for="mApiKey">Gemini API Key</label>
+      <input id="mApiKey" type="password" autocomplete="off" placeholder="Paste Gemini API key" />
+    </div>
+    <div class="m-field">
+      <label for="mModelSelect">Model</label>
+      <select id="mModelSelect">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+      </select>
+    </div>
+    <div class="md-actions">
+      <button id="mClearKey" class="btn-outline" type="button">Clear Key</button>
+      <button id="mSaveKey" class="btn-solid" type="button">Save Key</button>
+    </div>
+    <p id="mSettingsMsg" class="md-msg"></p>
+  </dialog>
+
+  <!-- Printable Claim Dossier Modal -->
+  <dialog id="mDossierDialog" class="m-dialog wide">
+    <div class="md-head">
+      <h3>Unified Insurer Claim Dossier</h3>
+      <div style="display:flex;gap:8px;">
+        <button id="mPrintDossier" class="btn-solid" type="button">🖨️ Print / PDF</button>
+        <button id="mCloseDossier" class="md-close" type="button">×</button>
+      </div>
+    </div>
+    <div id="mDossierBody" class="dossier-body"></div>
+  </dialog>
+
+  <script src="/js/mobile.js?v=6"></script>
+</body>
+</html>
